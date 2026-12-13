@@ -513,6 +513,11 @@ const routes: FastifyPluginAsyncZod = async (app) => {
     return { items: created };
   });
 
+  app.get('/media/:id', { preHandler: app.requireAdmin('media', 'view'), schema: { tags: ['admin-media'], params: idP } }, async (req) => {
+    const m = await prisma.media.findUnique({ where: { id: req.params.id } });
+    if (!m) throw notFound('Image');
+    return { id: m.id, originalName: m.originalName, altText: m.altText, width: m.width, height: m.height, sizeBytes: m.sizeBytes, createdAt: m.createdAt, urls: mediaUrls(m.storageKey) };
+  });
   app.patch('/media/:id', { preHandler: app.requireAdmin('media', 'edit'), schema: { tags: ['admin-media'], params: idP, body: z.object({ altText: z.string().trim().max(300).nullable() }) } }, async (req) => {
     const before = await prisma.media.findUnique({ where: { id: req.params.id } });
     if (!before) throw notFound('Image');
@@ -551,7 +556,12 @@ const routes: FastifyPluginAsyncZod = async (app) => {
   app.get('/inventory', { preHandler: app.requireAdmin('inventory', 'view'), schema: { tags: ['admin-inventory'], querystring: z.object({ q: z.string().max(100).optional(), filter: z.enum(['all', 'tracked', 'low', 'out', 'untracked']).default('all'), page: z.coerce.number().int().min(1).default(1), pageSize: z.coerce.number().int().min(1).max(200).default(50) }) } }, async (req) => {
     const q = req.query;
     const rows = await prisma.productVariant.findMany({
-      where: { isActive: true, product: { deletedAt: null, ...(q.q ? { OR: [{ name: { contains: q.q } }] } : {}) }, ...(q.filter === 'untracked' ? { trackStock: false } : q.filter !== 'all' ? { trackStock: true } : {}), ...(q.q ? {} : {}) },
+      where: {
+        isActive: true,
+        product: { deletedAt: null },
+        ...(q.q ? { OR: [{ product: { name: { contains: q.q } } }, { sku: { contains: q.q } }, { name: { contains: q.q } }] } : {}),
+        ...(q.filter === 'untracked' ? { trackStock: false } : q.filter !== 'all' ? { trackStock: true } : {}),
+      },
       include: { product: { select: { id: true, name: true, outOfStockBehavior: true, status: true, images: { take: 1, orderBy: { sortOrder: 'asc' }, include: { media: true } } } } },
       orderBy: [{ product: { name: 'asc' } }, { sortOrder: 'asc' }],
     });

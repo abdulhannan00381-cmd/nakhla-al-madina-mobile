@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { formatMoney } from '../../lib/money.js';
 import type { OrderStatus, Prisma } from '@prisma/client';
 import { prisma } from '../../lib/prisma.js';
 import { badRequest, notFound } from '../../lib/errors.js';
@@ -305,7 +306,7 @@ const routes: FastifyPluginAsyncZod = async (app) => {
     const rows = await prisma.customer.findMany({ where: custWhere(req.query), include: { group: true }, orderBy: { createdAt: 'desc' } });
     const lt = await lifetime(rows.map((r) => r.id));
     await audit(req, 'export', 'customer', null, null, { count: rows.length });
-    return sendExport(reply, 'customers', req.query.format, rows.map((c) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, group: c.group?.name, country: c.countryCode, active: c.isActive, orders: lt.get(c.id)?.orders ?? 0, lifetime_value: (lt.get(c.id)?.ltv ?? []).map((l) => `${l.currency} ${(l.amountMinor / (l.currency === 'AED' || l.currency === 'QAR' ? 100 : 1000)).toFixed(l.currency === 'AED' || l.currency === 'QAR' ? 2 : 3)}`).join(' + '), marketing_opt_in: c.marketingOptIn, created_at: c.createdAt })));
+    return sendExport(reply, 'customers', req.query.format, rows.map((c) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, group: c.group?.name, country: c.countryCode, active: c.isActive, orders: lt.get(c.id)?.orders ?? 0, lifetime_value: (lt.get(c.id)?.ltv ?? []).map((l) => formatMoney(l.amountMinor, l.currency)).join(' + '), marketing_opt_in: c.marketingOptIn, created_at: c.createdAt })));
   });
 
   // Customer groups

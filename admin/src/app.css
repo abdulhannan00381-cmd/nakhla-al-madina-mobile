@@ -1,0 +1,7 @@
+:root { --nk-tile: #F2EFE6; }
+[data-mantine-color-scheme='dark'] { --nk-tile: #26332B; }
+body { -webkit-font-smoothing: antialiased; }
+.nk-thumb { width: 44px; height: 44px; border-radius: 10px; background: var(--nk-tile); object-fit: contain; flex-shrink: 0; }
+.nk-clickable { cursor: pointer; }
+.nk-clickable:hover { background: var(--mantine-color-default-hover); }
+.nk-kbd-hint { color: var(--mantine-color-dimmed); font-size: 12px; }
