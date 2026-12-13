@@ -1,0 +1,997 @@
+// Nakhla Al Madina — relational schema (MySQL / MariaDB).
+// Money is always an integer in MINOR units of the stated currency (fils, baisa, dirham...).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ───────────────────────────── Catalog ─────────────────────────────
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OutOfStockBehavior {
+  HIDE
+  SHOW_UNAVAILABLE
+  BACKORDER
+}
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  parentId    Int?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Category[] @relation("CategoryTree")
+  name        String     @db.VarChar(120)
+  slug        String     @unique @db.VarChar(140)
+  description String?    @db.Text
+  imageId     Int?
+  image       Media?     @relation("CategoryImage", fields: [imageId], references: [id], onDelete: SetNull)
+  sortOrder   Int        @default(0)
+  isEnabled   Boolean    @default(true)
+  /// Marks system collections such as the Avocado collection (cannot be deleted).
+  systemKey   String?    @unique @db.VarChar(40)
+  externalId  String?    @unique @db.VarChar(60)
+  products    ProductCategory[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId, sortOrder])
+}
+
+model Product {
+  id                 Int                @id @default(autoincrement())
+  name               String             @db.VarChar(200)
+  slug               String             @unique @db.VarChar(220)
+  shortDescription   String?            @db.Text
+  description        String?            @db.Text
+  status             ProductStatus      @default(DRAFT)
+  isFeatured         Boolean            @default(false)
+  isBestSeller       Boolean            @default(false)
+  isNewArrival       Boolean            @default(false)
+  isAvocado          Boolean            @default(false)
+  /// Avocado attributes (optional, used for collection filters)
+  variety            String?            @db.VarChar(80)
+  origin             String?            @db.VarChar(80)
+  weightText         String?            @db.VarChar(120)
+  packagingText      String?            @db.VarChar(200)
+  tags               String?            @db.VarChar(500)
+  outOfStockBehavior OutOfStockBehavior @default(SHOW_UNAVAILABLE)
+  primaryCategoryId  Int?
+  externalId         String?            @unique @db.VarChar(60)
+  externalUrl        String?            @db.VarChar(400)
+  ratingAvg          Int                @default(0) // x100 (e.g. 450 = 4.50)
+  ratingCount        Int                @default(0)
+  salesCount         Int                @default(0)
+  deletedAt          DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  categories   ProductCategory[]
+  images       ProductImage[]
+  variants     ProductVariant[]
+  related      RelatedProduct[]    @relation("RelatedFrom")
+  relatedOf    RelatedProduct[]    @relation("RelatedTo")
+  reviews      Review[]
+  favorites    Favorite[]
+  recentViews  RecentlyViewed[]
+
+  @@index([status, deletedAt])
+  @@index([isAvocado])
+}
+
+model ProductCategory {
+  productId  Int
+  categoryId Int
+  sortOrder  Int      @default(0)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId, sortOrder])
+}
+
+model RelatedProduct {
+  productId Int
+  relatedId Int
+  sortOrder Int     @default(0)
+  product   Product @relation("RelatedFrom", fields: [productId], references: [id], onDelete: Cascade)
+  related   Product @relation("RelatedTo", fields: [relatedId], references: [id], onDelete: Cascade)
+
+  @@id([productId, relatedId])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  mediaId   Int
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  media     Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, mediaId])
+  @@index([productId, sortOrder])
+}
+
+enum Unit {
+  PIECE
+  KG
+  G
+  BOX
+  TRAY
+  CRATE
+  BUNCH
+  PACK
+  DOZEN
+  CARTON
+}
+
+model ProductVariant {
+  id               Int       @id @default(autoincrement())
+  productId        Int
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name             String?   @db.VarChar(120) // e.g. "Large", "5 kg box"; null for the single default variant
+  sku              String?   @unique @db.VarChar(80)
+  barcode          String?   @db.VarChar(80)
+  unit             Unit?
+  unitQuantity     Decimal?  @db.Decimal(10, 3) // e.g. 5 (kg), 30 (eggs per tray)
+  /// Base price in AED minor units (fils)
+  priceMinor       Int
+  compareAtMinor   Int?
+  salePriceMinor   Int?
+  saleStartsAt     DateTime?
+  saleEndsAt       DateTime?
+  trackStock       Boolean   @default(false)
+  stockQty         Int       @default(0)
+  lowStockThreshold Int      @default(5)
+  minOrderQty      Int       @default(1)
+  maxOrderQty      Int?
+  isDefault        Boolean   @default(true)
+  isActive         Boolean   @default(true)
+  sortOrder        Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  groupPrices      GroupPrice[]
+  tierPrices       TierPrice[]
+  countryPrices    CountryPrice[]
+  priceSchedules   PriceSchedule[]
+  stockMovements   InventoryMovement[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+
+  @@index([productId, sortOrder])
+}
+
+model CustomerGroup {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(80)
+  code        String       @unique @db.VarChar(40) // retail, wholesale
+  /// Optional blanket discount in basis points (100 = 1%) applied when no explicit group price exists
+  discountBps Int          @default(0)
+  isDefault   Boolean      @default(false)
+  customers   Customer[]
+  prices      GroupPrice[]
+  tiers       TierPrice[]
+  createdAt   DateTime     @default(now())
+}
+
+model GroupPrice {
+  variantId  Int
+  groupId    Int
+  priceMinor Int
+  variant    ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  group      CustomerGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([variantId, groupId])
+}
+
+/// Quantity-break pricing. groupId null = applies to everyone.
+model TierPrice {
+  id         Int            @id @default(autoincrement())
+  variantId  Int
+  groupId    Int?
+  minQty     Int
+  priceMinor Int
+  variant    ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  group      CustomerGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([variantId, groupId, minQty])
+}
+
+/// Absolute per-country price, in that country's local currency minor units.
+model CountryPrice {
+  variantId   Int
+  countryCode String         @db.Char(2)
+  priceMinor  Int
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  country     Country        @relation(fields: [countryCode], references: [code], onDelete: Cascade)
+
+  @@id([variantId, countryCode])
+}
+
+model PriceSchedule {
+  id          Int            @id @default(autoincrement())
+  variantId   Int
+  newPriceMinor Int
+  effectiveAt DateTime
+  appliedAt   DateTime?
+  createdById Int?
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+
+  @@index([appliedAt, effectiveAt])
+}
+
+enum StockReason {
+  INITIAL
+  RESTOCK
+  SALE
+  ORDER_CANCELLED
+  ORDER_EDITED
+  DAMAGE
+  EXPIRED
+  CORRECTION
+  RETURN
+}
+
+model InventoryMovement {
+  id          Int            @id @default(autoincrement())
+  variantId   Int
+  delta       Int
+  balance     Int
+  reason      StockReason
+  note        String?        @db.VarChar(300)
+  orderId     Int?
+  adminUserId Int?
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+
+  @@index([variantId, createdAt])
+}
+
+// ───────────────────────────── Media ─────────────────────────────
+
+model Media {
+  id           Int      @id @default(autoincrement())
+  /// Random storage key; files live at <UPLOAD_DIR>/<key>/{orig,detail,card,thumb}.webp
+  storageKey   String   @unique @db.VarChar(64)
+  originalName String   @db.VarChar(255)
+  mimeType     String   @db.VarChar(60)
+  width        Int
+  height       Int
+  sizeBytes    Int
+  altText      String?  @db.VarChar(300)
+  sha256       String   @db.Char(64)
+  uploadedById Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  productImages  ProductImage[]
+  categories     Category[]  @relation("CategoryImage")
+  bannersLight   Banner[]    @relation("BannerImage")
+  bannersDark    Banner[]    @relation("BannerImageDark")
+
+  @@index([sha256])
+}
+
+// ───────────────────────────── Customers ─────────────────────────────
+
+model Customer {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique @db.VarChar(190)
+  passwordHash  String    @db.VarChar(255)
+  name          String    @db.VarChar(120)
+  phone         String?   @db.VarChar(30)
+  groupId       Int?
+  group         CustomerGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  isActive      Boolean   @default(true)
+  mustChangePassword Boolean @default(false)
+  locale        String    @default("en") @db.VarChar(8)
+  themePref     String    @default("system") @db.VarChar(10)
+  countryCode   String?   @db.Char(2)
+  notes         String?   @db.Text
+  marketingOptIn Boolean  @default(true)
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime?
+  lastLoginAt   DateTime?
+  deletedAt     DateTime?
+  createdById   Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  addresses     Address[]
+  orders        Order[]
+  favorites     Favorite[]
+  reviews       Review[]
+  pushTokens    PushToken[]
+  carts         Cart[]
+  recentViews   RecentlyViewed[]
+  refreshTokens RefreshToken[]
+  notifications CustomerNotification[]
+
+  @@index([groupId])
+}
+
+model Address {
+  id           Int      @id @default(autoincrement())
+  customerId   Int
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label        String?  @db.VarChar(40)
+  fullName     String   @db.VarChar(120)
+  phone        String   @db.VarChar(30)
+  countryCode  String   @db.Char(2)
+  city         String   @db.VarChar(80)
+  area         String?  @db.VarChar(120)
+  line1        String   @db.VarChar(200)
+  line2        String?  @db.VarChar(200)
+  instructions String?  @db.VarChar(300)
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([customerId])
+}
+
+model Favorite {
+  customerId Int
+  productId  Int
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([customerId, productId])
+}
+
+model RecentlyViewed {
+  customerId Int
+  productId  Int
+  viewedAt   DateTime @default(now())
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, productId])
+  @@index([customerId, viewedAt])
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Review {
+  id          Int          @id @default(autoincrement())
+  productId   Int
+  customerId  Int
+  orderId     Int
+  rating      Int
+  title       String?      @db.VarChar(120)
+  body        String?      @db.Text
+  status      ReviewStatus @default(PENDING)
+  moderatedById Int?
+  moderatedAt DateTime?
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customer    Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([productId, customerId])
+  @@index([status])
+}
+
+// ───────────────────────────── Cart ─────────────────────────────
+
+model Cart {
+  id           Int        @id @default(autoincrement())
+  /// Opaque token held by the app (guest or logged-in)
+  token        String     @unique @db.VarChar(64)
+  customerId   Int?
+  customer     Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  countryCode  String     @default("AE") @db.Char(2)
+  couponCode   String?    @db.VarChar(40)
+  items        CartItem[]
+  reminderSentAt DateTime?
+  convertedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([customerId])
+  @@index([updatedAt])
+}
+
+model CartItem {
+  id        Int            @id @default(autoincrement())
+  cartId    Int
+  variantId Int
+  quantity  Int
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([cartId, variantId])
+}
+
+// ───────────────────────────── Orders & payments ─────────────────────────────
+
+enum OrderStatus {
+  RECEIVED
+  CONFIRMED
+  PROCESSING
+  PACKED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+  FAILED
+  CANCELLED
+}
+
+model Order {
+  id                Int           @id @default(autoincrement())
+  number            String        @unique @db.VarChar(20)
+  customerId        Int
+  customer          Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  idempotencyKey    String        @db.VarChar(80)
+  status            OrderStatus   @default(RECEIVED)
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentMethod     String        @db.VarChar(30)
+  currency          String        @db.Char(3)
+  currencyMinorUnit Int
+  subtotalMinor     Int
+  discountMinor     Int           @default(0)
+  deliveryFeeMinor  Int           @default(0)
+  taxMinor          Int           @default(0)
+  totalMinor        Int
+  refundedMinor     Int           @default(0)
+  taxLabel          String?       @db.VarChar(40)
+  taxRateBps        Int           @default(0)
+  taxInclusive      Boolean       @default(false)
+  couponCode        String?       @db.VarChar(40)
+  promotionId       Int?
+  // address snapshot
+  contactName       String        @db.VarChar(120)
+  contactPhone      String        @db.VarChar(30)
+  contactEmail      String        @db.VarChar(190)
+  countryCode       String        @db.Char(2)
+  city              String        @db.VarChar(80)
+  area              String?       @db.VarChar(120)
+  line1             String        @db.VarChar(200)
+  line2             String?       @db.VarChar(200)
+  instructions      String?       @db.VarChar(500)
+  deliveryDate      DateTime?     @db.Date
+  deliverySlot      String?       @db.VarChar(40)
+  deliveryZoneId    Int?
+  trackingCarrier   String?       @db.VarChar(80)
+  trackingNumber    String?       @db.VarChar(120)
+  trackingUrl       String?       @db.VarChar(400)
+  cancelReason      String?       @db.VarChar(300)
+  placedAt          DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  items     OrderItem[]
+  history   OrderStatusHistory[]
+  payments  Payment[]
+  refunds   Refund[]
+  notes     OrderNote[]
+
+  @@unique([customerId, idempotencyKey])
+  @@index([status, placedAt])
+  @@index([placedAt])
+  @@index([countryCode])
+}
+
+model OrderItem {
+  id             Int             @id @default(autoincrement())
+  orderId        Int
+  variantId      Int?
+  productId      Int
+  productName    String          @db.VarChar(200)
+  variantName    String?         @db.VarChar(120)
+  sku            String?         @db.VarChar(80)
+  imageKey       String?         @db.VarChar(64)
+  unitPriceMinor Int
+  quantity       Int
+  lineTotalMinor Int
+  isAvocado      Boolean         @default(false)
+  categoryId     Int?
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id          Int         @id @default(autoincrement())
+  orderId     Int
+  status      OrderStatus
+  note        String?     @db.VarChar(300)
+  adminUserId Int?
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OrderNote {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  adminUserId Int?
+  body        String   @db.Text
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  orderId       Int
+  provider      String        @db.VarChar(30) // cod, tap
+  status        PaymentStatus @default(PENDING)
+  amountMinor   Int
+  currency      String        @db.Char(3)
+  providerRef   String?       @unique @db.VarChar(120)
+  redirectUrl   String?       @db.VarChar(1000)
+  rawStatus     String?       @db.VarChar(60)
+  lastEventAt   DateTime?
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+model Refund {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  paymentId   Int?
+  amountMinor Int
+  reason      String?  @db.VarChar(300)
+  method      String   @db.VarChar(30) // gateway | manual
+  providerRef String?  @db.VarChar(120)
+  status      String   @db.VarChar(20) // pending | succeeded | failed
+  restock     Boolean  @default(false)
+  adminUserId Int?
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model PaymentEvent {
+  id          Int      @id @default(autoincrement())
+  provider    String   @db.VarChar(30)
+  eventKey    String   @unique @db.VarChar(160)
+  signatureOk Boolean
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime @default(now())
+}
+
+// ───────────────────────────── Marketing ─────────────────────────────
+
+enum DiscountType {
+  PERCENT
+  FIXED
+  FREE_DELIVERY
+}
+
+model Coupon {
+  id             Int          @id @default(autoincrement())
+  code           String       @unique @db.VarChar(40)
+  description    String?      @db.VarChar(200)
+  type           DiscountType
+  /// PERCENT: basis points (1000 = 10%). FIXED: minor units of `currency`.
+  value          Int
+  currency       String?      @db.Char(3)
+  minSubtotalMinor Int?
+  maxDiscountMinor Int?
+  usageLimit     Int?
+  perCustomerLimit Int?
+  usedCount      Int          @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  isActive       Boolean      @default(true)
+  /// Restrict to the first order of a customer
+  firstOrderOnly Boolean      @default(false)
+  campaignId     Int?
+  campaign       Campaign?    @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  redemptions    CouponRedemption[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model CouponRedemption {
+  id          Int      @id @default(autoincrement())
+  couponId    Int
+  customerId  Int
+  orderId     Int      @unique
+  amountMinor Int
+  currency    String   @db.Char(3)
+  coupon      Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([couponId, customerId])
+}
+
+/// Automatic cart-level discount (no code needed).
+model Promotion {
+  id               Int          @id @default(autoincrement())
+  name             String       @db.VarChar(120)
+  type             DiscountType
+  value            Int
+  currency         String?      @db.Char(3)
+  minSubtotalMinor Int?
+  /// optional scope
+  categoryId       Int?
+  avocadoOnly      Boolean      @default(false)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  isActive         Boolean      @default(true)
+  priority         Int          @default(0)
+  campaignId       Int?
+  campaign         Campaign?    @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model Campaign {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(120)
+  description String?     @db.Text
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isAvocado   Boolean     @default(false)
+  coupons     Coupon[]
+  promotions  Promotion[]
+  banners     Banner[]
+  createdAt   DateTime    @default(now())
+}
+
+enum LinkType {
+  NONE
+  PRODUCT
+  CATEGORY
+  COLLECTION
+  URL
+}
+
+model Banner {
+  id           Int       @id @default(autoincrement())
+  placement    String    @db.VarChar(30) // home_hero, home_promo, avocado, announcement
+  title        String    @db.VarChar(160)
+  subtitle     String?   @db.VarChar(300)
+  buttonLabel  String?   @db.VarChar(60)
+  linkType     LinkType  @default(NONE)
+  linkValue    String?   @db.VarChar(400)
+  imageId      Int?
+  image        Media?    @relation("BannerImage", fields: [imageId], references: [id], onDelete: SetNull)
+  imageDarkId  Int?
+  imageDark    Media?    @relation("BannerImageDark", fields: [imageDarkId], references: [id], onDelete: SetNull)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  sortOrder    Int       @default(0)
+  isActive     Boolean   @default(true)
+  campaignId   Int?
+  campaign     Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([placement, isActive, sortOrder])
+}
+
+// ───────────────────────────── Notifications ─────────────────────────────
+
+model PushToken {
+  id         Int      @id @default(autoincrement())
+  customerId Int?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  token      String   @unique @db.VarChar(400)
+  platform   String   @db.VarChar(10)
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
+
+enum NotificationStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+/// A push campaign composed in the dashboard (or system-generated for order updates).
+model Notification {
+  id          Int                @id @default(autoincrement())
+  title       String             @db.VarChar(120)
+  body        String             @db.VarChar(400)
+  kind        String             @db.VarChar(30) // offer, new_product, avocado, announcement, order_status, abandoned_cart
+  /// audience: all | group:<code> | country:<CC> | customers:<id,id> | has_orders | no_orders
+  audience    String             @db.VarChar(400)
+  linkType    LinkType           @default(NONE)
+  linkValue   String?            @db.VarChar(400)
+  status      NotificationStatus @default(DRAFT)
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  targetCount Int                @default(0)
+  successCount Int               @default(0)
+  failureCount Int               @default(0)
+  pushProviderNote String?       @db.VarChar(300)
+  createdById Int?
+  createdAt   DateTime           @default(now())
+  deliveries  CustomerNotification[]
+
+  @@index([status, scheduledAt])
+}
+
+/// In-app inbox entry per customer (works even when push is not configured).
+model CustomerNotification {
+  id             Int           @id @default(autoincrement())
+  customerId     Int
+  notificationId Int?
+  title          String        @db.VarChar(120)
+  body           String        @db.VarChar(400)
+  linkType       LinkType      @default(NONE)
+  linkValue      String?       @db.VarChar(400)
+  readAt         DateTime?
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  notification   Notification? @relation(fields: [notificationId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+// ───────────────────────────── Countries & delivery ─────────────────────────────
+
+model Country {
+  code                 String   @id @db.Char(2)
+  name                 String   @db.VarChar(60)
+  isEnabled            Boolean  @default(false)
+  /// Local currency of the country (AED, OMR, QAR, BHD, KWD)
+  localCurrency        String   @db.Char(3)
+  localMinorUnit       Int
+  /// Currency the app prices in for this country: AED (default) or LOCAL
+  pricingMode          String   @default("AED") @db.VarChar(5)
+  /// AED→local rate x 1,000,000 explicitly approved by an admin (null = none)
+  exchangeRateMicros   Int?
+  exchangeRateApprovedById Int?
+  exchangeRateApprovedAt DateTime?
+  /// following amounts are in the pricing currency minor units
+  deliveryFeeMinor     Int      @default(0)
+  freeDeliveryThresholdMinor Int?
+  minOrderMinor        Int      @default(0)
+  taxRateBps           Int      @default(0)
+  taxLabel             String   @default("VAT") @db.VarChar(40)
+  taxInclusive         Boolean  @default(false)
+  taxOnDelivery        Boolean  @default(true)
+  deliveryEstimate     String?  @db.VarChar(80)
+  sortOrder            Int      @default(0)
+  codEnabled           Boolean  @default(true)
+  cardEnabled          Boolean  @default(true)
+  updatedAt            DateTime @updatedAt
+
+  prices   CountryPrice[]
+  zones    DeliveryZone[]
+}
+
+model DeliveryZone {
+  id           Int      @id @default(autoincrement())
+  countryCode  String   @db.Char(2)
+  name         String   @db.VarChar(80)
+  /// Comma-separated city names that map to this zone (case-insensitive)
+  cities       String   @db.VarChar(1000)
+  /// overrides country fee when set
+  deliveryFeeMinor Int?
+  /// JSON array of slot labels e.g. ["09:00-12:00","12:00-15:00"]
+  slots        Json
+  /// days ahead customers may choose (1..14)
+  leadDays     Int      @default(1)
+  maxDaysAhead Int      @default(7)
+  /// JSON array of weekday numbers (0=Sun) when deliveries run
+  weekdays     Json
+  isActive     Boolean  @default(true)
+  country      Country  @relation(fields: [countryCode], references: [code], onDelete: Cascade)
+}
+
+// ───────────────────────────── Content ─────────────────────────────
+
+model AppSetting {
+  key       String   @id @db.VarChar(80)
+  value     Json
+  isPublic  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model TextEntry {
+  key          String   @db.VarChar(120)
+  locale       String   @db.VarChar(8)
+  value        String   @db.Text
+  defaultValue String   @db.Text
+  group        String   @db.VarChar(40)
+  description  String?  @db.VarChar(300)
+  updatedAt    DateTime @updatedAt
+
+  @@id([key, locale])
+}
+
+model HomeSection {
+  id          Int      @id @default(autoincrement())
+  type        String   @db.VarChar(30) // hero, avocado_spotlight, categories, products, promo_banners, recently_viewed
+  title       String?  @db.VarChar(120)
+  subtitle    String?  @db.VarChar(200)
+  /// products source: category:<id> | flag:featured|best_seller|new_arrival|on_sale|avocado | manual
+  source      String?  @db.VarChar(60)
+  /// manual product ids (JSON array)
+  productIds  Json?
+  maxItems    Int      @default(10)
+  layout      String   @default("rail") @db.VarChar(20) // rail | grid | feature
+  sortOrder   Int      @default(0)
+  isEnabled   Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Page {
+  id                 Int        @id @default(autoincrement())
+  slug               String     @unique @db.VarChar(60)
+  title              String     @db.VarChar(120)
+  status             PageStatus @default(DRAFT)
+  draftHtml          String     @db.MediumText
+  publishedHtml      String?    @db.MediumText
+  publishedAt        DateTime?
+  updatedAt          DateTime   @updatedAt
+  versions           PageVersion[]
+}
+
+model PageVersion {
+  id          Int      @id @default(autoincrement())
+  pageId      Int
+  title       String   @db.VarChar(120)
+  html        String   @db.MediumText
+  action      String   @db.VarChar(20) // draft | publish | restore
+  adminUserId Int?
+  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([pageId, createdAt])
+}
+
+/// Draft/publish for structured content (home layout, banners, texts, brand settings).
+model ContentRelease {
+  id          Int      @id @default(autoincrement())
+  scope       String   @db.VarChar(30)
+  note        String?  @db.VarChar(300)
+  version     Int
+  adminUserId Int?
+  createdAt   DateTime @default(now())
+}
+
+// ───────────────────────────── Admin, roles, audit ─────────────────────────────
+
+model Role {
+  id           Int         @id @default(autoincrement())
+  name         String      @unique @db.VarChar(60)
+  description  String?     @db.VarChar(300)
+  isSystem     Boolean     @default(false)
+  isSuperAdmin Boolean     @default(false)
+  /// { "products": ["view","create","edit","delete","export"], ... }
+  permissions  Json
+  users        AdminUser[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model AdminUser {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique @db.VarChar(190)
+  name               String    @db.VarChar(120)
+  passwordHash       String?   @db.VarChar(255)
+  roleId             Int
+  role               Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  totpSecret         String?   @db.VarChar(120) // encrypted
+  totpEnabled        Boolean   @default(false)
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  themePref          String    @default("system") @db.VarChar(10)
+  savedViews         Json?
+  invitedById        Int?
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  sessions      RefreshToken[]
+  loginEvents   LoginEvent[]
+}
+
+/// Refresh-token sessions for both customers and admins (rotation with reuse detection).
+model RefreshToken {
+  id           Int        @id @default(autoincrement())
+  subjectType  String     @db.VarChar(10) // customer | admin
+  customerId   Int?
+  adminUserId  Int?
+  familyId     String     @db.VarChar(40)
+  tokenHash    String     @unique @db.Char(64)
+  userAgent    String?    @db.VarChar(300)
+  ip           String?    @db.VarChar(64)
+  expiresAt    DateTime
+  replacedAt   DateTime?
+  revokedAt    DateTime?
+  lastUsedAt   DateTime   @default(now())
+  createdAt    DateTime   @default(now())
+  customer     Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  adminUser    AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([customerId])
+  @@index([adminUserId])
+}
+
+model LoginEvent {
+  id          Int        @id @default(autoincrement())
+  subjectType String     @db.VarChar(10)
+  adminUserId Int?
+  customerId  Int?
+  email       String     @db.VarChar(190)
+  success     Boolean
+  reason      String?    @db.VarChar(60)
+  ip          String?    @db.VarChar(64)
+  userAgent   String?    @db.VarChar(300)
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+
+  @@index([adminUserId, createdAt])
+  @@index([email, createdAt])
+}
+
+model OneTimeToken {
+  id          Int       @id @default(autoincrement())
+  purpose     String    @db.VarChar(30) // admin_reset, admin_invite, customer_reset
+  subjectId   Int
+  tokenHash   String    @unique @db.Char(64)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  adminUserId Int?
+  actorEmail  String?  @db.VarChar(190)
+  action      String   @db.VarChar(60)   // create, update, delete, login, status_change ...
+  entity      String   @db.VarChar(60)
+  entityId    String?  @db.VarChar(60)
+  before      Json?
+  after       Json?
+  ip          String?  @db.VarChar(64)
+  userAgent   String?  @db.VarChar(300)
+  createdAt   DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([adminUserId, createdAt])
+  @@index([createdAt])
+}

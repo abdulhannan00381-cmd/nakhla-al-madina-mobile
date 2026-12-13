@@ -1,0 +1,61 @@
+ ✓ tests/checkout.test.ts > cart > prices on the server from database prices, in integer minor units
+ ✓ tests/checkout.test.ts > cart > a guest cart merges into the account at login
+ ✓ tests/checkout.test.ts > cart > a customer's cart is not readable by anyone else
+ ✓ tests/checkout.test.ts > checkout > requires sign-in
+ ✓ tests/checkout.test.ts > checkout > places a cash-on-delivery order once per idempotency key
+ ✓ tests/checkout.test.ts > checkout > ignores any price the client sends
+ ✓ tests/checkout.test.ts > checkout > decrements tracked stock and refuses to oversell
+ ✓ tests/checkout.test.ts > checkout > two customers racing for the last unit: exactly one order succeeds
+ ✓ tests/checkout.test.ts > checkout > applies a percentage coupon and enforces its usage limit
+ ✓ tests/checkout.test.ts > checkout > enforces the country minimum order
+ ✓ tests/checkout.test.ts > order lifecycle > moves forward through the flow and refuses to go backwards
+ ✓ tests/checkout.test.ts > order lifecycle > cancelling restocks the items
+ ✓ tests/checkout.test.ts > order lifecycle > customers can cancel only early, and only their own orders
+ ✓ tests/checkout.test.ts > order lifecycle > reorder puts the same items back in the cart
+ ✓ tests/auth.test.ts > customer authentication > rejects weak passwords and duplicate emails
+ ✓ tests/auth.test.ts > customer authentication > stores passwords as argon2id hashes, never plain text
+ ✓ tests/auth.test.ts > customer authentication > gives the same error for unknown email and wrong password
+ ✓ tests/auth.test.ts > customer authentication > locks the account after 5 failed attempts
+ ✓ tests/auth.test.ts > customer authentication > rotates refresh tokens and revokes the family when an old token is replayed
+ ✓ tests/auth.test.ts > customer authentication > logout revokes the refresh token
+ ✓ tests/auth.test.ts > customer authentication > requires a token for /me and rejects tampered tokens
+ ✓ tests/auth.test.ts > token audiences > a customer token cannot call admin endpoints and an admin token cannot call customer endpoints
+ ✓ tests/auth.test.ts > admin authentication > forces a password change before anything else when required
+ ✓ tests/auth.test.ts > admin authentication > a disabled admin loses access immediately, even with a valid access token
+ ✓ tests/auth.test.ts > admin authentication > records login events
+ ✓ tests/permissions.test.ts > role-based access > rejects anonymous access to every admin area
+ ✓ tests/permissions.test.ts > role-based access > only the Super Admin can manage the team and roles
+ ✓ tests/permissions.test.ts > role-based access > a Manager cannot make themselves Super Admin by editing their own account
+ ✓ tests/permissions.test.ts > role-based access > Read-only can view but not change
+ ✓ tests/permissions.test.ts > role-based access > Order Staff can work orders but not products or settings
+ ✓ tests/permissions.test.ts > role-based access > Content Editor cannot see customers
+ ✓ tests/permissions.test.ts > role-based access > custom role permissions are sanitised (unknown modules and actions are dropped)
+ ✓ tests/permissions.test.ts > role-based access > the last Super Admin cannot be disabled
+ ✓ tests/permissions.test.ts > role-based access > admin changes are written to the audit log
+ ✓ tests/security.test.ts > uploads > rejects a script disguised as an image
+ ✓ tests/security.test.ts > uploads > rejects SVG (can carry scripts) and tiny images
+ ✓ tests/security.test.ts > uploads > accepts a real image, re-encodes it to WebP under a random name and strips metadata
+ ✓ tests/security.test.ts > uploads > serves only processed variants from the media folder
+ ✓ tests/security.test.ts > injection > search input is treated as data (SQL metacharacters do not break or widen the query)
+ ✓ tests/security.test.ts > injection > rejects malformed input with a 400, not a server error
+ ✓ tests/security.test.ts > injection > page HTML is sanitised before it is stored
+ ✓ tests/security.test.ts > injection > CSV exports neutralise spreadsheet formulas
+ ✓ tests/security.test.ts > HTTP hardening > sends security headers
+ ✓ tests/security.test.ts > HTTP hardening > CORS does not allow unknown origins
+ ✓ tests/security.test.ts > HTTP hardening > admin API responses are not cached
+ ✓ tests/security.test.ts > HTTP hardening > error responses do not leak stack traces
+ ✓ tests/pricing.test.ts > money > rounds half up
+ ✓ tests/pricing.test.ts > money > converts AED to 3-decimal currencies without floats
+ ✓ tests/pricing.test.ts > money > formats and parses
+ ✓ tests/pricing.test.ts > unit price > uses the exact website AED price by default (all GCC countries)
+ ✓ tests/pricing.test.ts > unit price > applies an active sale and shows compare-at
+ ✓ tests/pricing.test.ts > unit price > lowest of group price, group discount and tiers wins
+ ✓ tests/pricing.test.ts > unit price > LOCAL mode: override wins, else approved rate, else unavailable
+ ✓ tests/pricing.test.ts > cart totals > subtotal + delivery, minimum order
+ ✓ tests/pricing.test.ts > cart totals > free delivery threshold applies after discount
+ ✓ tests/pricing.test.ts > cart totals > percent coupon, min spend, currency mismatch, max discount cap
+ ✓ tests/pricing.test.ts > cart totals > avocado-only promotion only discounts avocado lines; best promotion wins
+ ✓ tests/pricing.test.ts > cart totals > exclusive tax on goods + delivery (configurable rate)
+ ✓ tests/pricing.test.ts > cart totals > inclusive tax extracts contained tax and does not change total
+ ✓ tests/pricing.test.ts > cart totals > 3-decimal currency (KWD) totals stay exact
+ ✓ tests/pricing.test.ts > cart totals > empty cart has no delivery fee
