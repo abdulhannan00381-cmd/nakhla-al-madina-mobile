@@ -37,10 +37,10 @@ export default function Profile() {
             <Card><Stack>
               <Text fw={700}>Change password</Text>
               <PasswordInput label="Current password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.currentTarget.value })} />
-              <PasswordInput label="New password" description="At least 12 characters. A short sentence is easy to remember." autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.currentTarget.value })} />
+              <PasswordInput label="New password" description="At least 10 characters with letters and numbers." autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.currentTarget.value })} />
               <PasswordInput label="Repeat new password" autoComplete="new-password" value={pw.confirm} error={pw.confirm && pw.confirm !== pw.newPassword ? 'Passwords do not match' : null} onChange={(e) => setPw({ ...pw, confirm: e.currentTarget.value })} />
               <Text size="xs" c="dimmed">Changing your password signs you out on all other devices.</Text>
-              <Group><AsyncButton disabled={!pw.currentPassword || pw.newPassword.length < 12 || pw.newPassword !== pw.confirm} onClick={async () => { setMe(await api.post('/profile/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })); setPw({ currentPassword: '', newPassword: '', confirm: '' }); ok('Password changed'); sessions.refetch(); }}>Change password</AsyncButton></Group>
+              <Group><AsyncButton disabled={!pw.currentPassword || pw.newPassword.length < 10 || pw.newPassword !== pw.confirm} onClick={async () => { setMe(await api.post('/profile/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword })); setPw({ currentPassword: '', newPassword: '', confirm: '' }); ok('Password changed'); sessions.refetch(); }}>Change password</AsyncButton></Group>
             </Stack></Card>
 
             <Card><Stack>

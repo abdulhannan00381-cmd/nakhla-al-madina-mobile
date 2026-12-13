@@ -17,3 +17,4 @@ coverage/
 *.log
 uploads/
 backups/
+/dist
