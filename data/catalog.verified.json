@@ -1,0 +1,380 @@
+{
+  "source": "https://nakhlaalmadina.com/wp-json/wc/store/v1/products?per_page=100",
+  "verified_at": "2026-12-13",
+  "currency": "AED",
+  "currency_minor_unit": 2,
+  "notes": [
+    "Store API short_description and description are empty for all products; product pages show no description, weight or packaging.",
+    "No SKUs, no stock quantities (all 'in stock', stock not managed), 0 reviews each."
+  ],
+  "categories": [
+    {
+      "wc_id": 22,
+      "name": "Egg",
+      "slug": "egg",
+      "count": 1
+    },
+    {
+      "wc_id": 20,
+      "name": "Fruits",
+      "slug": "fruits",
+      "count": 6
+    },
+    {
+      "wc_id": 21,
+      "name": "Vegetable",
+      "slug": "vegetable",
+      "count": 5
+    }
+  ],
+  "products": [
+    {
+      "wc_id": 218,
+      "name": "Avocado",
+      "slug": "avocado",
+      "price_minor": 2000,
+      "regular_price_minor": 2000,
+      "sale_price_minor": 2000,
+      "on_sale": false,
+      "category": "Fruits",
+      "category_slug": "fruits",
+      "permalink": "https://nakhlaalmadina.com/product/avocado/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-26.png",
+          "local_path": "data/images/products/avocado-1.png",
+          "alt": null,
+          "sha256": "41a1a108b7f3f8d235e47aefefc855c64050ae7211cbd07ab5a60d33dec97101",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 228,
+      "name": "Garlic",
+      "slug": "garlic",
+      "price_minor": 800,
+      "regular_price_minor": 800,
+      "sale_price_minor": 800,
+      "on_sale": false,
+      "category": "Vegetable",
+      "category_slug": "vegetable",
+      "permalink": "https://nakhlaalmadina.com/product/garlic/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-38.png",
+          "local_path": "data/images/products/garlic-1.png",
+          "alt": null,
+          "sha256": "1040a28bb95d5d2118d9d021cd62621f72a5427e34e17be90b4658ecec8501ff",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 220,
+      "name": "Grapes",
+      "slug": "grapes",
+      "price_minor": 1000,
+      "regular_price_minor": 1000,
+      "sale_price_minor": 1000,
+      "on_sale": false,
+      "category": "Fruits",
+      "category_slug": "fruits",
+      "permalink": "https://nakhlaalmadina.com/product/grapes/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-28.png",
+          "local_path": "data/images/products/grapes-1.png",
+          "alt": null,
+          "sha256": "29ad743e8b34c3affcac4de24d43338a89413777a0864e0bf01326e86b423698",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 229,
+      "name": "Green chili",
+      "slug": "green-chili",
+      "price_minor": 900,
+      "regular_price_minor": 900,
+      "sale_price_minor": 900,
+      "on_sale": false,
+      "category": "Vegetable",
+      "category_slug": "vegetable",
+      "permalink": "https://nakhlaalmadina.com/product/green-chili/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-36.png",
+          "local_path": "data/images/products/green-chili-1.png",
+          "alt": null,
+          "sha256": "ee65b33ab8eeca2fcc3321d8f42568d8e1b498b416e141349fd2edeb6ad05686",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 224,
+      "name": "India egg",
+      "slug": "india-egg",
+      "price_minor": 14000,
+      "regular_price_minor": 14000,
+      "sale_price_minor": 14000,
+      "on_sale": false,
+      "category": "Egg",
+      "category_slug": "egg",
+      "permalink": "https://nakhlaalmadina.com/product/india-egg/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-32.png",
+          "local_path": "data/images/products/india-egg-1.png",
+          "alt": null,
+          "sha256": "b57fcd368b482f669d8eedd09f8dcbfa52aeccf40d92bb39d80acd5d601b662f",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 223,
+      "name": "Kiwi",
+      "slug": "kiwi",
+      "price_minor": 1000,
+      "regular_price_minor": 1000,
+      "sale_price_minor": 1000,
+      "on_sale": false,
+      "category": "Fruits",
+      "category_slug": "fruits",
+      "permalink": "https://nakhlaalmadina.com/product/kiwi/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-31.png",
+          "local_path": "data/images/products/kiwi-1.png",
+          "alt": null,
+          "sha256": "fa5823787e793cf0fee7f46fcc33fd80530251c42acf5bb23ffe49fc0dee1dcc",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 221,
+      "name": "Mango",
+      "slug": "mango",
+      "price_minor": 1200,
+      "regular_price_minor": 1200,
+      "sale_price_minor": 1200,
+      "on_sale": false,
+      "category": "Fruits",
+      "category_slug": "fruits",
+      "permalink": "https://nakhlaalmadina.com/product/mango/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-29.png",
+          "local_path": "data/images/products/mango-1.png",
+          "alt": null,
+          "sha256": "d47d0783061ea9909c939bd124e781d17526baf22defc247b1070603d087b437",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 219,
+      "name": "Orange",
+      "slug": "orange",
+      "price_minor": 600,
+      "regular_price_minor": 600,
+      "sale_price_minor": 600,
+      "on_sale": false,
+      "category": "Fruits",
+      "category_slug": "fruits",
+      "permalink": "https://nakhlaalmadina.com/product/orange/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-27.png",
+          "local_path": "data/images/products/orange-1.png",
+          "alt": null,
+          "sha256": "aeac374357cb94e0565c4d84905ab72016405f5d685d640c09b498cf0c064afb",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 226,
+      "name": "Potato",
+      "slug": "potato",
+      "price_minor": 300,
+      "regular_price_minor": 300,
+      "sale_price_minor": 300,
+      "on_sale": false,
+      "category": "Vegetable",
+      "category_slug": "vegetable",
+      "permalink": "https://nakhlaalmadina.com/product/potato/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-34.png",
+          "local_path": "data/images/products/potato-1.png",
+          "alt": null,
+          "sha256": "783a3e6b52cb4f7875fcaea010f11c1ba9b780854cdcfa53c2b7c27e1d247ac3",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 222,
+      "name": "Rambutan",
+      "slug": "rambutan",
+      "price_minor": 1500,
+      "regular_price_minor": 1500,
+      "sale_price_minor": 1500,
+      "on_sale": false,
+      "category": "Fruits",
+      "category_slug": "fruits",
+      "permalink": "https://nakhlaalmadina.com/product/rambutan/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-30.png",
+          "local_path": "data/images/products/rambutan-1.png",
+          "alt": null,
+          "sha256": "aa9bf7782f6042bb248a9d7576c6e16bb3de1c94385dd507f9dc97582a8e0ec7",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 225,
+      "name": "Red onion",
+      "slug": "red-onion",
+      "price_minor": 300,
+      "regular_price_minor": 300,
+      "sale_price_minor": 300,
+      "on_sale": false,
+      "category": "Vegetable",
+      "category_slug": "vegetable",
+      "permalink": "https://nakhlaalmadina.com/product/red-onion/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-33.png",
+          "local_path": "data/images/products/red-onion-1.png",
+          "alt": null,
+          "sha256": "a9dfd61543c653a3b6718070918d5074d07a5afe59c4c7c5442c90603848cb0c",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "wc_id": 227,
+      "name": "Tomato",
+      "slug": "tomato",
+      "price_minor": 500,
+      "regular_price_minor": 500,
+      "sale_price_minor": 500,
+      "on_sale": false,
+      "category": "Vegetable",
+      "category_slug": "vegetable",
+      "permalink": "https://nakhlaalmadina.com/product/tomato/",
+      "in_stock": true,
+      "sku": null,
+      "short_description": null,
+      "description": null,
+      "weight": null,
+      "packaging": null,
+      "review_count": 0,
+      "images": [
+        {
+          "source_url": "https://nakhlaalmadina.com/wp-content/uploads/2026/04/Untitled-design-37.png",
+          "local_path": "data/images/products/tomato-1.png",
+          "alt": null,
+          "sha256": "0dc4a0cb87e9d24aea47a67e2349a7258fa603907c272bdca7885a7c0cb5bd46",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# raw research captures (re-fetchable)
+research/
+# secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+android/key.properties
+# deps / builds
+node_modules/
+dist/
+build/
+coverage/
+.dart_tool/
+*.log
+uploads/
+backups/
