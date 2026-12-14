@@ -43,6 +43,9 @@ export async function buildApp() {
         fontSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         frameAncestors: ["'none'"],
+        // Only ask browsers to upgrade to HTTPS when the site is served over HTTPS;
+        // on a plain-HTTP dev server it breaks every script and image request.
+        upgradeInsecureRequests: env.PUBLIC_BASE_URL.startsWith('https://') ? [] : null,
       },
     },
     crossOriginResourcePolicy: { policy: 'cross-origin' },
