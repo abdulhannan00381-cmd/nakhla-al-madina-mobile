@@ -22,3 +22,14 @@ only sent when `PUBLIC_BASE_URL` is HTTPS.
 Not tested here: signing in to the admin panel inside the app (needs the owner's
 admin password), card payments (no provider keys), a real phone.
 "Delivery: Free" reflects that no delivery fees are configured yet (OPEN_DECISIONS B2).
+
+## Phone build through a temporary tunnel (14 Dec 2026)
+
+`dist/NakhlaAlMadina.apk` was built with
+`--dart-define=API_BASE_URL=https://<random>.trycloudflare.com` (a Cloudflare
+quick tunnel to the backend on the development PC) and signed with the release key
+(certificate SHA-256 `16aacaf0…09245`, verified with apksigner).
+On the emulator, the home screen loaded over HTTPS (14-tunnel-home.png) and so did
+the admin sign-in inside the app (15-tunnel-admin.png).
+This build only works while the PC, the backend and that tunnel are running; the
+tunnel address changes every time it restarts, which needs a rebuild.
